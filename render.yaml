@@ -1,0 +1,24 @@
+# One-click deployment on Render (https://render.com/docs/blueprint-spec).
+# Render installs both apps, builds the React client and serves everything
+# from the Express API as a single web service.
+services:
+  - type: web
+    name: jay-ganesh-auto-cars
+    runtime: node
+    plan: free
+    buildCommand: npm ci --prefix server && npm ci --prefix client && npm run build --prefix client
+    startCommand: npm start --prefix server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false # paste your MongoDB Atlas connection string in the dashboard
+      - key: JWT_SECRET
+        generateValue: true # Render creates a strong random secret
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      # Optional — set these in the Render dashboard if you use them:
+      # CLIENT_URL        (same-origin deploy works without it)
+      # CLOUDINARY_URL    (recommended: local uploads are lost on redeploy)
+      # SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM, NOTIFY_EMAIL
